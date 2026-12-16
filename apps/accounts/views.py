@@ -1,3 +1,5 @@
+import logging
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -7,6 +9,8 @@ from django.core.mail import send_mail
 from django.shortcuts import redirect, render
 
 from .forms import RegisterForm
+
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -48,23 +52,31 @@ def register(request):
             # --- Слой 1: подписанное письмо со ссылкой активации ---
             token = signing.dumps(user.pk)
             link = request.build_absolute_uri(f"/accounts/activate/{token}/")
-            send_mail(
-                "Активация PromptRadar",
-                (
-                    "Здравствуйте!\n\n"
-                    "Вы зарегистрировались в PromptRadar. Подтвердите email, "
-                    "перейдя по ссылке:\n"
-                    f"{link}\n\n"
-                    "Ссылка действует 24 часа. Если вы не регистрировались — "
-                    "просто проигнорируйте это письмо."
-                ),
-                settings.DEFAULT_FROM_EMAIL,
-                [user.email],
-            )
-            messages.success(
-                request,
-                "Аккаунт создан! Мы отправили письмо со ссылкой активации. Проверьте почту.",
-            )
+            try:
+                send_mail(
+                    "Активация PromptRadar",
+                    (
+                        "Здравствуйте!\n\n"
+                        "Вы зарегистрировались в PromptRadar. Подтвердите email, "
+                        "перейдя по ссылке:\n"
+                        f"{link}\n\n"
+                        "Ссылка действует 24 часа. Если вы не регистрировались — "
+                        "просто проигнорируйте это письмо."
+                    ),
+                    settings.DEFAULT_FROM_EMAIL,
+                    [user.email],
+                )
+                messages.success(
+                    request,
+                    "Аккаунт создан! Мы отправили письмо со ссылкой активации. Проверьте почту.",
+                )
+            except Exception:
+                logger.exception("Не удалось отправить письмо активации на %s", user.email)
+                messages.warning(
+                    request,
+                    "Аккаунт создан, но письмо не отправилось. Повторите попытку входа позже "
+                    "или свяжитесь с поддержкой.",
+                )
             return redirect("login")
     else:
         form = RegisterForm()
