@@ -82,6 +82,23 @@ details[open] summary{color:#c3d0ff}
   color:#fff;font-weight:700;text-align:center;line-height:30px;margin-bottom:10px}
 footer{border-top:1px solid var(--border);color:var(--muted);
   font-size:13px;padding:18px 0;text-align:center}
+.upgrade-cta {
+  margin: 24px 0;
+  padding: 20px 24px;
+  background: rgba(61, 220, 132, 0.08);
+  border: 1px solid rgba(61, 220, 132, 0.4);
+  border-radius: 10px;
+}
+.upgrade-cta p {
+  margin: 0;                 /* убираем дефолтные отступы параграфа */
+  font-size: 16px;
+  line-height: 1.5;
+}
+.upgrade-cta a {
+  color: #3ddc84;
+  font-weight: bold;
+  text-decoration: underline;
+}
 @media (max-width:640px){.nav{gap:12px}.nav a.navlink{font-size:13px}}
 </style>
 </head>
@@ -91,6 +108,7 @@ footer{border-top:1px solid var(--border);color:var(--muted);
     <a class="logo" href="{% url 'home' %}">PromptRadar</a>
     <a class="navlink" href="{% url 'how_it_works' %}">Как это работает</a>
     <a class="navlink" href="{% url 'faq' %}">FAQ</a>
+    <a href="{% url 'contacts' %}">Контакты</a>
     <div class="spacer"></div>
     {% if user.is_authenticated %}
       <span class="username">{{ user.username }}</span>

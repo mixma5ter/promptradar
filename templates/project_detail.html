@@ -104,6 +104,7 @@
         <span class="limit-note">Осталось проверок на сегодня: <strong>{{ remaining }} из {{ limit }}</strong></span>
       {% else %}
         <span class="limit-note done">Дневной лимит исчерпан — проверки обновятся завтра.</span>
+        {% include "includes/upgrade_cta.html" %}
       {% endif %}
     {% endif %}
   </div>

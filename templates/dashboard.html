@@ -6,6 +6,7 @@
   <p><a class="btn" href="{% url 'projects:project_create' %}">Добавить проект</a></p>
 {% else %}
   <p class="muted">Лимит проектов на вашем тарифе исчерпан.</p>
+  {% include "includes/upgrade_cta.html" %}
 {% endif %}
 {% for project, score in items %}
   <div class="card">
