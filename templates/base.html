@@ -2,181 +2,111 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}PromptRadar{% endblock %}</title>
-    <style>
-        :root {
-            --bg: #0f1420;
-            --panel: #1a2233;
-            --panel-2: #232d42;
-            --text: #e6eaf2;
-            --muted: #8a94a8;
-            --accent: #4f8cff;
-            --accent-2: #7c5cff;
-            --danger: #ff5c6c;
-            --ok: #35c283;
-            --warn: #f2b544;
-        }
-        * { box-sizing: border-box; }
-        html, body { margin: 0; padding: 0; }
-        body {
-            background: var(--bg);
-            color: var(--text);
-            font: 16px/1.6 -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        a { color: var(--accent); text-decoration: none; }
-        a:hover { text-decoration: underline; }
-
-        /* ---- Шапка ---- */
-        .header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 8px;
-            padding: 12px 20px;
-            background: var(--panel);
-            border-bottom: 1px solid var(--panel-2);
-        }
-        .brand {
-            font-weight: 700;
-            font-size: 20px;
-            color: var(--text);
-            text-decoration: none;
-        }
-        .brand span { color: var(--accent); }
-        .burger { display: none; }
-        .burger-btn {
-            display: none;
-            background: none;
-            border: 1px solid var(--panel-2);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 22px;
-            padding: 6px 12px;
-            cursor: pointer;
-        }
-        .nav {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            flex-wrap: wrap;
-        }
-        .nav a, .nav button {
-            padding: 8px 12px;
-            border-radius: 8px;
-            color: var(--text);
-        }
-        .nav a:hover { background: var(--panel-2); text-decoration: none; }
-        .nav .btn {
-            background: linear-gradient(135deg, var(--accent), var(--accent-2));
-            border: none;
-            color: #fff;
-            font-size: 15px;
-            cursor: pointer;
-        }
-
-        /* ---- Контент ---- */
-        .container {
-            width: 100%;
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 24px 20px 40px;
-            flex: 1;
-        }
-        h1 { font-size: 28px; margin: 0 0 16px; }
-        h2 { font-size: 22px; margin: 24px 0 12px; }
-
-        /* ---- Сообщения ---- */
-        .messages { list-style: none; margin: 0 0 20px; padding: 0; }
-        .messages li {
-            padding: 12px 16px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            border: 1px solid;
-        }
-        .messages .success { background: rgba(53,194,131,.12); border-color: var(--ok); color: var(--ok); }
-        .messages .warning { background: rgba(242,181,68,.12); border-color: var(--warn); color: var(--warn); }
-        .messages .error   { background: rgba(255,92,108,.12); border-color: var(--danger); color: var(--danger); }
-        .messages .info    { background: rgba(79,140,255,.12); border-color: var(--accent); color: var(--accent); }
-
-        /* ---- Футер ---- */
-        .footer {
-            padding: 16px 20px;
-            text-align: center;
-            color: var(--muted);
-            font-size: 14px;
-            border-top: 1px solid var(--panel-2);
-            background: var(--panel);
-        }
-
-        /* ---- Мобильная версия ---- */
-        @media (max-width: 640px) {
-            .header { padding: 10px 14px; }
-            .burger-btn { display: block; }
-            .burger:checked ~ .nav {
-                display: flex;
-                flex-direction: column;
-                align-items: stretch;
-                width: 100%;
-                gap: 6px;
-                padding-top: 8px;
-            }
-            .nav { display: none; }
-            .nav a, .nav .btn {
-                padding: 12px 16px;   /* крупные тап-зоны под палец */
-                text-align: center;
-            }
-            .nav a, .nav .btn { background: var(--panel-2); }
-            h1 { font-size: 22px; }
-            h2 { font-size: 18px; }
-            .container { padding: 16px 14px 32px; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}PromptRadar{% endblock %}</title>
+<style>
+:root{
+  --bg:#0b0d17; --card:rgba(255,255,255,.04); --card2:rgba(255,255,255,.06);
+  --border:rgba(255,255,255,.09); --text:#e8eaf2; --muted:#9aa0b5;
+  --accent1:#7c5cff; --accent2:#4f8cff;
+  --green:#3ecf8e; --yellow:#f5c451; --red:#f2708a;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55}
+body::before{content:"";position:fixed;inset:0;z-index:-1;
+  background:radial-gradient(620px 420px at 12% -8%,rgba(124,92,255,.18),transparent 60%),
+             radial-gradient(520px 380px at 108% 8%,rgba(79,140,255,.14),transparent 60%)}
+a{color:#9db4ff;text-decoration:none}
+a:hover{color:#c3d0ff}
+.container{max-width:960px;margin:0 auto;padding:0 20px}
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(12px);
+  background:rgba(11,13,23,.78);border-bottom:1px solid var(--border)}
+.nav{display:flex;align-items:center;gap:24px;height:60px}
+.logo{font-weight:700;font-size:19px;letter-spacing:.2px;
+  background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.nav a.navlink{color:var(--muted);font-size:14.5px}
+.nav a.navlink:hover,.nav a.navlink.active{color:var(--text)}
+.spacer{flex:1}
+.username{color:var(--muted);font-size:14px}
+.btn{display:inline-block;padding:9px 18px;border-radius:10px;
+  border:1px solid var(--border);background:transparent;color:var(--text);
+  font-size:14px;cursor:pointer;font-family:inherit}
+.btn-primary{background:linear-gradient(90deg,var(--accent1),var(--accent2));
+  border:none;color:#fff;font-weight:600}
+.btn-primary:hover{opacity:.88}
+.btn-ghost:hover{border-color:rgba(255,255,255,.25)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-big{padding:13px 26px;font-size:15px;border-radius:12px}
+main{padding:34px 0 70px}
+.messages{margin:0 0 18px;display:grid;gap:10px}
+.messages .success,.messages .warning,.messages .error,
+.messages .info,.messages .debug{padding:12px 16px;border-radius:12px;font-size:14.5px}
+.messages .success{background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35);color:#9be8c4}
+.messages .warning{background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.35);color:#f3d69a}
+.messages .error{background:rgba(242,112,138,.12);border:1px solid rgba(242,112,138,.35);color:#f2a9b9}
+.messages .info,.messages .debug{background:var(--card2);border:1px solid var(--border);color:var(--text)}
+h1{font-size:28px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--border);
+  border-radius:var(--radius);padding:22px;margin-bottom:20px}
+.muted{color:var(--muted);font-size:14px}
+form.inline{display:inline}
+input,textarea,select{width:100%;padding:10px 14px;border-radius:10px;
+  border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);
+  font-family:inherit;font-size:14.5px}
+input:focus,textarea:focus{outline:none;border-color:rgba(124,92,255,.55)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{color:var(--muted);text-align:left;font-weight:600;padding:10px 12px;
+  border-bottom:1px solid var(--border)}
+td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.05)}
+tr:last-child td{border-bottom:none}
+code,pre{font-family:"JetBrains Mono",Consolas,monospace;font-size:13.5px}
+code{background:rgba(255,255,255,.07);padding:2px 6px;border-radius:6px}
+details{background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;padding:14px 0;list-style:none}
+summary::-webkit-details-marker{display:none}
+details .answer{color:var(--muted);font-size:14.5px;padding:2px 0 16px}
+details[open] summary{color:#c3d0ff}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:22px 0}
+.step{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.step .num{display:inline-block;width:30px;height:30px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  color:#fff;font-weight:700;text-align:center;line-height:30px;margin-bottom:10px}
+footer{border-top:1px solid var(--border);color:var(--muted);
+  font-size:13px;padding:18px 0;text-align:center}
+@media (max-width:640px){.nav{gap:12px}.nav a.navlink{font-size:13px}}
+</style>
 </head>
 <body>
-    <!-- HEADER SECTION -->
-    <header class="header">
-        <a class="brand" href="/">Prompt<span>Radar</span></a>
-        <input type="checkbox" id="nav-toggle" class="burger" hidden>
-        <label for="nav-toggle" class="burger-btn" aria-label="Меню">☰</label>
-        <nav class="nav">
-            <a href="{% url 'how_it_works' %}">Как это работает</a>
-            <a href="{% url 'faq' %}">FAQ</a>
-            {% if user.is_authenticated %}
-                <span class="muted">{{ user.username }}</span>
-                <form method="post" action="{% url 'logout' %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn">Выйти</button>
-                </form>
-            {% else %}
-                <a href="{% url 'login' %}">Войти</a>
-            {% endif %}
-        </nav>
-    </header>
-    <!-- END HEADER SECTION -->
-
-    <!-- MAIN SECTION -->
-    <main class="container">
-        {% if messages %}
-            <ul class="messages">
-                {% for m in messages %}
-                    <li class="{{ m.tags|default:'info' }}">{{ m }}</li>
-                {% endfor %}
-            </ul>
-        {% endif %}
-        {% block content %}{% endblock %}
-    </main>
-    <!-- END MAIN SECTION -->
-
-    <!-- FOOTER SECTION -->
-    <footer class="footer">
-        PromptRadar — видимость вашего бренда в ответах нейросетей
-    </footer>
-    <!-- END FOOTER SECTION -->
+<header>
+  <div class="container nav">
+    <a class="logo" href="{% url 'home' %}">PromptRadar</a>
+    <a class="navlink" href="{% url 'how_it_works' %}">Как это работает</a>
+    <a class="navlink" href="{% url 'faq' %}">FAQ</a>
+    <div class="spacer"></div>
+    {% if user.is_authenticated %}
+      <span class="username">{{ user.username }}</span>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}
+        <button class="btn btn-ghost" type="submit">Выйти</button>
+      </form>
+    {% else %}
+      <a class="btn btn-primary" href="{% url 'login' %}">Войти</a>
+    {% endif %}
+  </div>
+</header>
+<main class="container">
+  {% if messages %}
+    <div class="messages">
+      {% for m in messages %}<div class="{{ m.tags }}">{{ m }}</div>{% endfor %}
+    </div>
+  {% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>PromptRadar — видимость вашего бренда в ответах нейросетей</footer>
 </body>
 </html>
