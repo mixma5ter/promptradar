@@ -8,7 +8,7 @@ venv/
 # Django
 db.sqlite3
 *.log
-/static/
+staticfiles/
 
 # Секреты и окружение
 .env
