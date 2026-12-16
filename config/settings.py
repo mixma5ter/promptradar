@@ -126,3 +126,15 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(day_of_week=1, hour=9, minute=0),
     },
 }
+
+# Куда собирать статику для collectstatic (без этого collectstatic упадёт)
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# Origin, с которого приходят запросы (иначе на проде отвалится CSRF)
+CSRF_TRUSTED_ORIGINS = [
+    o for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()
+]
+
+# Nginx будет терминировать HTTPS и передавать заголовок — иначе ссылки
+# активации и редиректы будут генериться с http://
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
