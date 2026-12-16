@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Мои проекты — PromptRadar{% endblock %}
+{% block content %}
+<h1>Мои проекты</h1>
+{% if can_add %}
+  <p><a class="btn" href="{% url 'projects:project_create' %}">Добавить проект</a></p>
+{% else %}
+  <p class="muted">Лимит проектов на вашем тарифе исчерпан.</p>
+{% endif %}
+{% for project, score in items %}
+  <div class="card">
+    <h3><a href="{% url 'projects:project_detail' project.pk %}">{{ project.name }}</a></h3>
+    <p class="muted">{{ project.domain }}</p>
+    {% if score %}
+      <p>Видимость: <span class="score">{{ score.score }}%</span>
+      <span class="muted">— упомянут в {{ score.mentioned }} из {{ score.checked }} проверок</span></p>
+    {% else %}
+      <p class="muted">Проверок ещё не было — откройте проект и запустите первую.</p>
+    {% endif %}
+  </div>
+{% empty %}
+  <p>Пока нет проектов. Добавьте первый — это займёт пару минут.</p>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — PromptRadar{% endblock %}
+{% block content %}
+<p><a href="{% url 'projects:project_detail' project.pk %}">&larr; К проекту</a></p>
+<h1>{{ title }}</h1>
+<div class="card">
+  <form method="post">{% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn" type="submit">Сохранить</button>
+  </form>
+</div>
+{% endblock %}

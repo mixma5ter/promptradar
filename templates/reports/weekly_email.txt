@@ -1,0 +1,11 @@
+PromptRadar — еженедельный отчёт по {{ project.name }}
+
+Видимость: {% if score %}{{ score.score }}% (упомянут в {{ score.mentioned }} из {{ score.checked }} проверок){% else %}данных пока нет{% endif %}
+
+Последние проверки:
+{% for f in findings %}- [{{ f.engine }}] {{ f.prompt }}
+{% if f.error %}  ошибка: {{ f.error }}{% else %}  упомянут: {{ f.mentioned|yesno:"да,нет" }}{% if f.competitors != "—" %}, конкуренты: {{ f.competitors }}{% endif %}{% endif %}
+{% empty %}Проверок пока не было.
+{% endfor %}
+
+Открыть дашборд: http://localhost:8000/

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+{% block title %}{{ project.name }} — PromptRadar{% endblock %}
+
+{% block content %}
+<style>
+  .page-back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted, #9aa0b5); text-decoration: none; font-size: 14px; margin-bottom: 14px; }
+  .page-back:hover { color: #fff; }
+  .head-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 0 0 20px; }
+  .head-row h1 { margin: 0; font-size: 26px; }
+  .domain-chip { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; color: #c7cbff; background: rgba(124, 92, 255, .12); border: 1px solid rgba(124, 92, 255, .35); padding: 3px 10px; border-radius: 999px; }
+  .head-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  /* ---- Score hero ---- */
+  .score-card { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; }
+  .score-value { font-size: 64px; font-weight: 800; line-height: 1; background: linear-gradient(135deg, #7c5cff, #4f8cff); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; }
+  .score-value span { font-size: 28px; font-weight: 700; }
+  .score-meta { flex: 1; min-width: 220px; }
+  .score-meta .muted { color: var(--muted, #9aa0b5); font-size: 14px; margin-top: 6px; }
+  .progress { height: 10px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 10px; }
+  .progress-fill { height: 100%; border-radius: 999px; transition: width .4s ease; }
+  .fill-low    { background: linear-gradient(90deg, #ff5c7a, #ff8a5c); }
+  .fill-mid    { background: linear-gradient(90deg, #ffb84f, #ffd95c); }
+  .fill-high   { background: linear-gradient(90deg, #35d07f, #4f8cff); }
+
+  /* ---- Run panel ---- */
+  .run-panel { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .run-panel form { margin: 0; }
+  .limit-note { color: var(--muted, #9aa0b5); font-size: 14px; }
+  .limit-note.done { color: #ffb84f; }
+
+  /* ---- Section cards ---- */
+  .section { margin-top: 24px; }
+  .section h2 { font-size: 16px; margin: 0 0 12px; color: #e8eaf2; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .item { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 14px 16px; }
+  .item-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .item-text { flex: 1; min-width: 200px; font-size: 15px; }
+  .item-actions { display: flex; gap: 6px; margin-left: auto; }
+  .item-actions form { margin: 0; }
+  .link-btn { background: none; border: none; color: var(--muted, #9aa0b5); font-size: 13px; cursor: pointer; padding: 4px 6px; border-radius: 6px; text-decoration: none; }
+  .link-btn:hover { color: #fff; background: rgba(255,255,255,.06); }
+  .inline-form { display: flex; gap: 8px; margin-top: 12px; }
+  .inline-form input[type="text"] { flex: 1; }
+
+  /* ---- Run cards ---- */
+  .run-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .run-prompt { font-size: 15px; font-weight: 600; flex: 1; min-width: 220px; }
+  .run-date { color: var(--muted, #9aa0b5); font-size: 12.5px; white-space: nowrap; }
+  .chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); color: #cdd2e4; white-space: nowrap; }
+  .chip.engine { font-family: ui-monospace, Consolas, monospace; color: #c7cbff; background: rgba(124,92,255,.1); border-color: rgba(124,92,255,.35); }
+  .chip.ok  { color: #6fe3a5; border-color: rgba(53,208,127,.4); background: rgba(53,208,127,.08); }
+  .chip.no  { color: #9aa0b5; }
+  .chip.err { color: #ff8a9a; border-color: rgba(255,92,122,.4); background: rgba(255,92,122,.08); }
+  .chip.competitor { color: #ffcf7a; border-color: rgba(255,184,79,.35); background: rgba(255,184,79,.08); }
+  .run-metrics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+  .run-answer { margin-top: 10px; }
+  .run-answer summary { cursor: pointer; color: #8fa4ff; font-size: 13px; user-select: none; }
+  .run-answer pre { margin-top: 8px; white-space: pre-wrap; word-break: break-word; font-size: 13px; color: #cdd2e4; background: rgba(0,0,0,.25); border: 1px solid rgba(255,255,255,.07); border-radius: 8px; padding: 10px 12px; max-height: 260px; overflow: auto; }
+  .empty { text-align: center; color: var(--muted, #9aa0b5); padding: 28px 12px; border: 1px dashed rgba(255,255,255,.14); border-radius: 12px; }
+</style>
+
+<a class="page-back" href="{% url 'dashboard' %}">← К проектам</a>
+<div class="head-row">
+  <h1>{{ project.name }}</h1>
+  <span class="domain-chip">{{ project.domain }}</span>
+  <div class="head-actions">
+    <a class="link-btn" href="{% url 'projects:project_edit' project.pk %}">Настройки</a>
+    <a class="link-btn" href="{% url 'projects:project_delete' project.pk %}">Удалить проект</a>
+  </div>
+</div>
+
+{% if score %}
+  <div class="card score-card">
+    <div class="score-value">{{ score.score }}<span>%</span></div>
+    <div class="score-meta">
+      <strong>Видимость в ИИ</strong>
+      <div class="muted">Упомянут в {{ score.mentioned }} из {{ score.checked }} проверок</div>
+      <div class="progress">
+        {% if score.score < 34 %}
+        <div class="progress-fill fill-low" style="width: {{ score.score }}%"></div>
+        {% elif score.score < 67 %}
+        <div class="progress-fill fill-mid" style="width: {{ score.score }}%"></div>
+        {% else %}
+        <div class="progress-fill fill-high" style="width: {{ score.score }}%"></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="card">
+    <strong>Проверок ещё не было.</strong>
+    <div class="limit-note" style="margin-top: 6px;">Запустите первую проверку — здесь появится score видимости вашего бренда в ответах ИИ.</div>
+  </div>
+{% endif %}
+
+<div class="card section">
+  <div class="run-panel">
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" name="action" value="run_checks" class="btn btn-primary" {% if remaining == 0 %}disabled title="Лимит на сегодня исчерпан"{% endif %}>Запустить проверку сейчас</button>
+    </form>
+    {% if remaining is not None %}
+      {% if remaining > 0 %}
+        <span class="limit-note">Осталось проверок на сегодня: <strong>{{ remaining }} из {{ limit }}</strong></span>
+      {% else %}
+        <span class="limit-note done">Дневной лимит исчерпан — проверки обновятся завтра.</span>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="section">
+  <h2>Промпты ({{ project.prompts.count }})</h2>
+  <div class="card">
+    {% if can_add_prompt %}
+      <form method="post" class="inline-form" action="">
+        {% csrf_token %}
+        {{ prompt_form.text }}
+        <button type="submit" class="btn btn-primary">Добавить промпт</button>
+      </form>
+    {% else %}
+      <div class="limit-note done">Лимит промптов на вашем тарифе исчерпан.</div>
+    {% endif %}
+    <div class="list" style="margin-top: 14px;">
+      {% for prompt in project.prompts.all %}
+        <div class="item">
+          <div class="item-row">
+            <span class="item-text">{{ prompt.text }}</span>
+            <div class="item-actions">
+              <a class="link-btn" href="{% url 'projects:prompt_edit' project.pk prompt.pk %}">править</a>
+              <form method="post" action="{% url 'projects:prompt_delete' project.pk prompt.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="link-btn">удалить</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty">Промптов нет — добавьте первый вопрос, по которому будем отслеживать видимость.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h2>Последние проверки</h2>
+  <div class="list">
+    {% for run in runs %}
+      <div class="item">
+        <div class="run-head">
+          <span class="run-prompt">{% if run.prompt %}{{ run.prompt.text }}{% else %}—{% endif %}</span>
+          <span class="chip engine">{{ run.engine }}</span>
+          {% if run.status == "ok" %}<span class="chip ok">ok</span>{% elif run.status == "error" %}<span class="chip err">ошибка</span>{% endif %}
+          <span class="run-date">{{ run.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        {% if run.status == "ok" and run.result %}
+          <div class="run-metrics">
+            <span class="chip {% if run.result.brand_mentioned %}ok{% else %}no{% endif %}">Упомянут: {% if run.result.brand_mentioned %}да{% else %}нет{% endif %}</span>
+            <span class="chip {% if run.result.brand_cited %}ok{% else %}no{% endif %}">Цитирован: {% if run.result.brand_cited %}да{% else %}—{% endif %}</span>
+            {% for comp in run.result.competitors_mentioned %}
+              <span class="chip competitor">{{ comp }}</span>
+            {% endfor %}
+          </div>
+          {% if run.result.response_text %}
+            <details class="run-answer">
+              <summary>Показать ответ модели</summary>
+              <pre>{{ run.result.response_text|truncatechars:2000 }}</pre>
+            </details>
+          {% endif %}
+        {% elif run.status == "error" %}
+          <div class="run-metrics"><span class="chip err">Не удалось получить ответ движка</span></div>
+        {% endif %}
+      </div>
+    {% empty %}
+      <div class="empty">Ещё не запускали проверки.</div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

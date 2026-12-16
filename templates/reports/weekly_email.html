@@ -1,0 +1,17 @@
+<h2>PromptRadar: еженедельный отчёт</h2>
+<p>Проект: <strong>{{ project.name }}</strong> ({{ project.domain }})</p>
+<p>Видимость: <strong>{% if score %}{{ score.score }}% (упомянут в {{ score.mentioned }} из {{ score.checked }} проверок){% else %}данных пока нет{% endif %}</strong></p>
+<table border="1" cellpadding="6" style="border-collapse:collapse">
+  <tr><th>Промпт</th><th>Движок</th><th>Упомянут</th><th>Конкуренты</th></tr>
+  {% for f in findings %}
+  <tr>
+    <td>{{ f.prompt }}</td>
+    <td>{{ f.engine }}</td>
+    <td>{{ f.mentioned|yesno:"да,нет" }}</td>
+    <td>{{ f.competitors }}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="4">Проверок пока не было.</td></tr>
+  {% endfor %}
+</table>
+<p><a href="http://localhost:8000/">Открыть дашборд</a></p>

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Как это работает — PromptRadar{% endblock %}
+{% block content %}
+
+<h1>Что такое PromptRadar</h1>
+<p class="muted" style="max-width:680px">
+Всё больше людей спрашивают о товарах и услугах не у поисковика, а у нейросети — Яндекс AI, ChatGPT,
+Perplexity и других. PromptRadar показывает, видит ли нейросеть ваш бренд, когда отвечает
+на вопросы ваших клиентов — и кого она называет вместо вас.
+</p>
+
+<div class="steps">
+  <div class="step">
+    <span class="num">1</span>
+    <h2>Добавьте проект</h2>
+    <p class="muted">Укажите название сайта и домен — например, «Правая рука» и pravaya-ruka.ru.</p>
+  </div>
+  <div class="step">
+    <span class="num">2</span>
+    <h2>Опишите промпты</h2>
+    <p class="muted">Это вопросы, которые ваши клиенты задают нейросети: «какие сервисы аутсорсинга
+    бухучёта выбрать для малого бизнеса». Мы предложим стартовые — поправьте под себя.</p>
+  </div>
+  <div class="step">
+    <span class="num">3</span>
+    <h2>Смотрите отчёт</h2>
+    <p class="muted">Модель с веб-поиском отвечает на ваши промпты. Мы считаем Visibility Score:
+    в скольких ответах вы упомянуты, кто назван вместо вас и в каком тоне.</p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Что вы видите в отчёте</h2>
+  <p class="muted">
+  <b>Visibility Score</b> — процент проверок, в которых бренд упомянут. Ниже — сами ответы модели
+  с указанием упоминаний, цитирований сайта и конкурентов. Раз в период (по тарифу) отчёт
+  собирается автоматически и приходит на почту.
+  </p>
+</div>
+
+{% if not user.is_authenticated %}
+<div class="card" style="text-align:center">
+  <p style="margin:0 0 14px">Бесплатный тариф: 1 проект, 5 промптов, 3 ручные проверки в день.</p>
+  <a class="btn btn-primary btn-big" href="{% url 'login' %}">Войти и начать</a>
+</div>
+{% endif %}
+
+{% endblock %}
