@@ -94,7 +94,10 @@ TIME_ZONE = "Europe/Moscow"
 USE_I18N = True
 USE_TZ = True
 
+# Куда собирать статику для collectstatic
 STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
@@ -126,9 +129,6 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": crontab(day_of_week=1, hour=9, minute=0),
     },
 }
-
-# Куда собирать статику для collectstatic (без этого collectstatic упадёт)
-STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Origin, с которого приходят запросы (иначе на проде отвалится CSRF)
 CSRF_TRUSTED_ORIGINS = [
